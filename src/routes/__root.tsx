@@ -2,6 +2,7 @@ import {
   createRootRouteWithContext,
   Outlet,
   Link,
+  useNavigate,
   useRouterState,
 } from "@tanstack/react-router";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -19,8 +20,23 @@ function RootLayout() {
   // Subscribe only to pathname so root doesn't re-render when location object reference changes
   // (which was causing <Outlet /> to remount the index route in a loop).
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
   const [showBackToTop, setShowBackToTop] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+
+  const handleBack = () => {
+    if (path.startsWith("/compare/")) {
+      navigate({ to: "/compare" });
+      return;
+    }
+
+    if (path.startsWith("/team/")) {
+      navigate({ to: "/team" });
+      return;
+    }
+
+    navigate({ to: "/" });
+  };
 
   useLayoutEffect(() => {
     const el = mainRef.current;
@@ -53,7 +69,7 @@ function RootLayout() {
         {showBack && (
           <button
             type="button"
-            onClick={() => window.history.back()}
+            onClick={handleBack}
             className="-ml-1 rounded-md hover:bg-red-500/80 transition-colors"
             aria-label="Go back"
           >
